@@ -727,9 +727,20 @@ setInterval(tick, 15000);
    not full screen: reloading offline would swap this screen for a
    Safari error, and reloading full screen would drop out of it and
    bring the share banner back. Clock and countdowns tick locally
-   either way, and the stale warning still shows. */
+   either way, and the stale warning still shows.
+   The reload cache-busts itself with a fresh timestamp query on the
+   same path: GitHub Pages and Home Screen web app caching served
+   stale copies of this page (the "full screen still scrolls" saga
+   was an old layout, not the current one), and a plain reload can
+   happily re-serve that stale copy. A new query string is a new
+   address as far as every cache is concerned, so the feed and the
+   layout are always the latest pushed version. replace() keeps the
+   history from growing a new entry every five minutes. */
 setInterval(function () {
-  if (navigator.onLine && !fsElement()) { window.location.reload(); }
+  if (navigator.onLine && !fsElement()) {
+    window.location.replace(window.location.pathname +
+      "?v=" + new Date().getTime() + window.location.hash);
+  }
 }, 5 * 60 * 1000);
 
 window.addEventListener("offline", tick, false);
