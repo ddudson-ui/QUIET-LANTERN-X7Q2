@@ -396,7 +396,7 @@
     </div>
     <div class="headright">
       <div id="modeLabel"></div>
-      <span id="version">v6</span>
+      <span id="version">v7</span>
       <button id="fsBtn" class="headbtn" type="button">Full screen</button><button id="setupBtn" class="headbtn" type="button">Mini setup</button>
     </div>
   </header>
@@ -553,7 +553,7 @@ function tick() {
   if (!isFeedDay) {
     staleEl.style.display = "block";
     staleEl.innerHTML = "Last updated " + FEED_LABEL + " \u00B7 this feed is not from today, so times below may be stale.";
-  } else if (ageMin > 180 || !navigator.onLine) {
+  } else if (ageMin > 360 || !navigator.onLine) {
     staleEl.style.display = "block";
     staleEl.innerHTML = "Last updated " + FEED_LABEL + " \u00B7 may be stale" + (navigator.onLine ? "." : " \u00B7 offline, showing last feed.");
   } else {
