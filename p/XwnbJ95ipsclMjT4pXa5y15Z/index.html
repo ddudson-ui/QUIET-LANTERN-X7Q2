@@ -1,0 +1,596 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Desk Mini">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1E1428">
+<!-- Single self-contained file: no external fonts, scripts, images or
+     stylesheets, so it can be exported and hosted as one .html page.
+     The apple-mobile-web-app metas above are what let a Home Screen
+     icon made from THIS page open it full screen, with no Safari bars. -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%231E1428'/%3E%3Crect x='24' y='24' width='132' height='52' rx='14' fill='%235CB8B5'/%3E%3Crect x='24' y='92' width='60' height='64' rx='12' fill='%236B2F63'/%3E%3Crect x='96' y='92' width='60' height='64' rx='12' fill='%23C8A0D8'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%231E1428'/%3E%3Crect x='24' y='24' width='132' height='52' rx='14' fill='%235CB8B5'/%3E%3Crect x='24' y='92' width='60' height='64' rx='12' fill='%236B2F63'/%3E%3Crect x='96' y='92' width='60' height='64' rx='12' fill='%23C8A0D8'/%3E%3C/svg%3E">
+<title>Desk Dashboard Mini</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin:0; padding:0; background:#1E1428; overflow-x:hidden; }
+  body {
+    font-family: -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif;
+    color:#F4EFE6; min-height:100vh; overflow-x:hidden;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  #shift { -webkit-transition: -webkit-transform 2s ease; transition: transform 2s ease; }
+  body.dim #shift { opacity:.55; }
+  .wrap { max-width:1340px; margin:0 auto; padding:10px 16px 58px 16px; }
+
+  /* Header: clock, date, Week label only */
+  header { display:-webkit-flex; display:flex; -webkit-align-items:flex-end; align-items:flex-end; -webkit-flex-wrap:wrap; flex-wrap:wrap; }
+  #clock { font-size:74px; line-height:.92; font-weight:800; letter-spacing:-2px; font-variant-numeric: tabular-nums; }
+  .dateline { margin-left:22px; padding-bottom:8px; }
+  #day { font-size:26px; font-weight:700; }
+  .week { display:inline-block; margin-top:6px; background:#5CB8B5; color:#10201F; font-weight:800;
+          font-size:17px; padding:3px 14px; border-radius:999px; }
+  .headright { margin-left:auto; padding-bottom:10px; text-align:right; }
+  #modeLabel { color:#B9A8C9; font-size:16px; font-weight:600; margin-bottom:6px; }
+  .headbtn { min-height:38px; padding:8px 16px; border-radius:999px; border:1px solid #453058;
+             background:#2A1C3A; color:#5CB8B5; font-size:16px; font-weight:700; cursor:pointer;
+             font-family:inherit; margin-left:8px; }
+  #fsBtn { background:#5CB8B5; border-color:#5CB8B5; color:#10201F; }
+  /* In full screen the controls step back so the dashboard owns the screen */
+  body.is-fullscreen #setupBtn { display:none; }
+  body.is-fullscreen #fsBtn { opacity:.45; }
+  :fullscreen, :-webkit-full-screen { background:#1E1428; }
+
+  #stale { display:none; margin-top:12px; background:#E5A93C; color:#2A1C05; font-weight:800;
+           font-size:19px; padding:10px 16px; border-radius:14px; }
+  #setup { display:none; margin-top:12px; background:#2A1C3A; border:1px solid #453058;
+           border-radius:14px; padding:14px 18px; font-size:17px; line-height:1.5; color:#E9DFEF; }
+  #setup b { color:#5CB8B5; }
+  #setup ol { margin:6px 0 0 20px; padding:0; }
+
+  /* NOW / NEXT hero */
+  #hero { margin-top:10px; border-radius:22px; padding:13px 22px 15px 22px; background:#6B2F63; }
+  #hero.now { background:#5CB8B5; color:#10201F; }
+  #hero.urgent { background:#D97BA6; color:#2A1020; }
+  .hero-top { display:-webkit-flex; display:flex; -webkit-align-items:baseline; align-items:baseline; -webkit-flex-wrap:wrap; flex-wrap:wrap; }
+  #heroLabel { font-size:26px; font-weight:900; text-transform:uppercase; letter-spacing:2px; }
+  #heroTime { margin-left:18px; font-size:26px; font-weight:700; font-variant-numeric: tabular-nums; }
+  #heroTitle { margin:2px 0 0 0; font-size:46px; line-height:1.02; font-weight:900; text-transform:uppercase; letter-spacing:-.5px; }
+  #heroWhere { font-size:21px; margin-top:4px; font-weight:600; }
+  #heroThen { font-size:18px; margin-top:5px; opacity:.85; font-weight:600; }
+
+  /* Duty + period clock strip */
+  .strip { display:-webkit-flex; display:flex; margin-top:10px; }
+  .strip > section { background:#2A1C3A; border:1px solid #453058; border-radius:18px; padding:10px 16px; }
+  #dutyBox { -webkit-flex:1.15; flex:1.15; margin-right:12px; }
+  #dutyBox.on { background:#F4EFE6; color:#241631; }
+  #dutyBox.urgent { background:#D97BA6; color:#2A1020; border-color:#D97BA6; }
+  .kicker { font-size:15px; font-weight:900; text-transform:uppercase; letter-spacing:2px; color:#5CB8B5; }
+  #dutyBox.on .kicker, #dutyBox.urgent .kicker { color:#6B2F63; }
+  #dutyMain { font-size:24px; font-weight:800; line-height:1.15; margin-top:2px; }
+  #dutySub { font-size:18px; color:#B9A8C9; font-weight:600; margin-top:2px; }
+  #dutyBox.on #dutySub, #dutyBox.urgent #dutySub { color:#5A4470; }
+  #periodBox { -webkit-flex:1; flex:1; }
+  .periods { display:-webkit-flex; display:flex; margin-top:8px; }
+  .per { -webkit-flex:1; flex:1; text-align:center; background:#1E1428; border:1px solid #453058;
+         border-radius:10px; padding:6px 2px; margin-right:6px; color:#B9A8C9; }
+  .per:last-child { margin-right:0; }
+  .per b { display:block; font-size:18px; color:#F4EFE6; }
+  .per span { font-size:13px; font-variant-numeric: tabular-nums; }
+  .per.live { background:#5CB8B5; border-color:#5CB8B5; color:#10201F; }
+  .per.live b { color:#10201F; }
+  .per.done { opacity:.35; }
+  #periodSub { font-size:18px; font-weight:700; margin-top:8px; color:#C8A0D8; }
+
+  /* Panels */
+  .grid { display:-webkit-flex; display:flex; -webkit-align-items:flex-start; align-items:flex-start; margin-top:10px; }
+  .col { display:-webkit-flex; display:flex; -webkit-flex-direction:column; flex-direction:column; }
+  .col-a { -webkit-flex:1.25; flex:1.25; margin-right:12px; }
+  .col-b { -webkit-flex:1; flex:1; margin-right:12px; }
+  .col-c { -webkit-flex:1; flex:1; }
+  .panel { background:#2A1C3A; border-radius:18px; padding:11px 16px; margin-bottom:10px; }
+  .panel h2 { margin:0 0 4px 0; font-size:18px; font-weight:900; text-transform:uppercase; letter-spacing:1.5px; }
+  .teal { color:#5CB8B5; } .lilac { color:#C8A0D8; } .rose { color:#D97BA6; }
+  ul { list-style:none; margin:0; padding:0; }
+  li { display:-webkit-flex; display:flex; -webkit-align-items:baseline; align-items:baseline;
+       border-top:1px solid #453058; padding:5px 0; font-size:16.5px; line-height:1.3; }
+  li:first-child { border-top:none; }
+  .t { width:92px; -webkit-flex:none; flex:none; font-weight:700; color:#B9A8C9; font-variant-numeric: tabular-nums; }
+  .dot { width:10px; height:10px; border-radius:50%; -webkit-flex:none; flex:none; margin:0 10px 0 2px; position:relative; top:-1px; }
+  .grow { -webkit-flex:1; flex:1; min-width:0; }
+  .where { color:#B9A8C9; }
+  .end { color:#7E6B96; font-size:15px; margin-left:8px; font-variant-numeric: tabular-nums; }
+  li.past { opacity:.36; }
+  li.live { font-weight:800; }
+  li.live .t { color:#5CB8B5; }
+  .pill { -webkit-flex:none; flex:none; margin-left:10px; background:#1E1428; color:#5CB8B5;
+          font-size:14px; font-weight:800; padding:3px 10px; border-radius:999px; white-space:nowrap; }
+  .pill.hot { background:#D97BA6; color:#2A1020; }
+  .empty { color:#B9A8C9; font-size:18px; padding:4px 0 2px 0; }
+  .counts { display:-webkit-flex; display:flex; margin:4px 0 8px 0; }
+  .count { -webkit-flex:1; flex:1; text-align:center; background:#1E1428; border-radius:12px; padding:8px 2px; margin-right:8px; }
+  .count:last-child { margin-right:0; }
+  .count b { display:block; font-size:30px; line-height:1; }
+  .count span { font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:#B9A8C9; }
+  .count.hot b { color:#D97BA6; }
+  /* EHCP pipeline: the week as a timeline, not just totals */
+  .pipe li { -webkit-align-items:flex-start; align-items:flex-start; }
+  .pipe-when { width:64px; -webkit-flex:none; flex:none; padding-top:2px; font-size:13px;
+               font-weight:900; text-transform:uppercase; letter-spacing:.5px; color:#5CB8B5; }
+  .pipe li.hot .pipe-when { color:#D97BA6; }
+  .pipe b { font-size:16px; line-height:1.3; }
+  .pipe-sub { color:#B9A8C9; font-size:14.5px; line-height:1.35; }
+  .pipe-sub .flag { color:#D97BA6; font-weight:800; }
+  .tomorrow { border-top:1px solid #453058; padding-top:9px; margin-top:4px; font-size:18px; }
+  .tomorrow b { color:#C8A0D8; }
+
+  /* Mode emphasis: morning leads with visitors/deadlines, evening with tonight */
+  body.mode-morning #visitorsPanel, body.mode-morning #duePanel { outline:2px solid #5CB8B5; }
+  body.mode-evening #tonightPanel { -webkit-order:-1; order:-1; outline:2px solid #D97BA6; }
+  body.mode-evening #hero { background:#2A1C3A; border:1px solid #453058; }
+  body.mode-evening #hero.now { background:#5CB8B5; }
+
+  /* Ticker */
+  #ticker { position:fixed; left:0; right:0; bottom:0; background:#6B2F63; overflow:hidden;
+            padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); z-index:5; }
+  #tickerTrack { display:inline-block; white-space:nowrap; padding:10px 0; font-size:19px; font-weight:700;
+                 -webkit-animation: tick 55s linear infinite; animation: tick 55s linear infinite; }
+  #tickerTrack .sep { color:#5CB8B5; margin:0 22px; }
+  @-webkit-keyframes tick { from { -webkit-transform:translateX(0); } to { -webkit-transform:translateX(-50%); } }
+  @keyframes tick { from { transform:translateX(0); } to { transform:translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) { #tickerTrack { -webkit-animation:none; animation:none; } }
+
+
+  /* iPad mini landscape (1024x768): everything on one screen, no scroll */
+  @media (min-width: 761px) and (max-height: 980px) {
+    .wrap { padding:6px 14px 48px 14px; }
+    #clock { font-size:48px; }
+    #day { font-size:19px; }
+    .week { font-size:13px; padding:2px 11px; margin-top:4px; }
+    #modeLabel { font-size:13px; margin-bottom:4px; }
+    #stale { margin-top:8px; font-size:15px; padding:7px 14px; }
+    #hero { margin-top:7px; padding:8px 18px 9px 18px; }
+    #heroLabel { font-size:18px; } #heroTime { font-size:18px; }
+    #heroTitle { font-size:32px; }
+    #heroWhere { font-size:16px; } #heroThen { font-size:15px; margin-top:3px; }
+    .strip { margin-top:7px; }
+    .strip > section { padding:8px 14px; }
+    #dutyMain { font-size:19px; } #dutySub { font-size:14px; }
+    .periods { margin-top:5px; }
+    .per { padding:4px 2px; }
+    .per b { font-size:14px; } .per span { font-size:11px; }
+    #periodSub { font-size:14px; margin-top:5px; }
+    .grid { margin-top:7px; }
+    .panel { padding:8px 14px; margin-bottom:7px; }
+    .panel h2 { font-size:15px; margin-bottom:2px; }
+    li { font-size:14px; padding:2.5px 0; line-height:1.25; }
+    .pill { font-size:12.5px; padding:2px 9px; }
+    li.past { display:none; }
+    .headbtn { min-height:32px; padding:5px 13px; font-size:14px; }
+    .counts { margin:2px 0 5px 0; }
+    .count { padding:5px 2px; }
+    .count b { font-size:20px; }
+    .count span { font-size:10.5px; }
+    .pipe-when { width:56px; font-size:11.5px; }
+    .pipe b { font-size:14px; }
+    .pipe-sub { font-size:13px; }
+    .empty, .tomorrow { font-size:14px; }
+    .tomorrow { padding-top:6px; }
+    #tickerTrack { font-size:15px; padding:7px 0; }
+  }
+  /* Phone / portrait: stack, still no sideways scroll */
+  @media (max-width: 760px) {
+    .wrap { padding:12px 12px 64px 12px; }
+    #clock { font-size:64px; }
+    #day { font-size:22px; }
+    .dateline { margin-left:14px; }
+    #heroTitle { font-size:38px; }
+    #heroTime { font-size:20px; margin-left:10px; }
+    .strip, .grid { -webkit-flex-direction:column; flex-direction:column; }
+    #dutyBox { margin-right:0; margin-bottom:12px; width:100%; }
+    #periodBox { width:100%; }
+    .col-a, .col-b, .col-c { width:100%; margin-right:0; }
+    li { font-size:17px; }
+    .t { width:78px; }
+  }
+</style>
+</head>
+<body>
+<div id="shift">
+<div class="wrap">
+
+  <header>
+    <div id="clock" aria-label="Current time">--:--</div>
+    <div class="dateline">
+      <div id="day">Today</div>
+      <span class="week">Week B</span>
+    </div>
+    <div class="headright">
+      <div id="modeLabel"></div>
+      <button id="fsBtn" class="headbtn" type="button">Full screen</button><button id="setupBtn" class="headbtn" type="button">Mini setup</button>
+    </div>
+  </header>
+
+  <div id="stale" role="status"></div>
+
+  <div id="setup">
+    <b>Getting it full screen, with no banner and no login:</b>
+    <p style="margin:6px 0 0 0;">That white banner at the top (&ldquo;Muse from Meta / Desk Dashboard Mini / Log in&rdquo;) is the Muse share page wrapped around the dashboard. It is not part of the dashboard. Adding <b>that share link</b> to the Home Screen saves the Muse wrapper, not the dashboard, which is why the icon opens the Muse login page. Delete that icon. It will never open the dashboard.</p>
+    <p style="margin:8px 0 0 0;">The Home Screen icon has to point at the <b>standalone dashboard page itself</b>. This dashboard is one self-contained HTML file, with everything inline and no outside fonts, scripts or images, so it can be exported and put at its own address as a single page. Once it is open at that standalone address:</p>
+    <ol>
+      <li>Open the <b>standalone page</b> in Safari on the iPad. Check the address bar: it should be the dashboard&rsquo;s own address, not a muse.ai share link, and there should be no Muse banner above it.</li>
+      <li>Share &rarr; <b>Add to Home Screen</b> &rarr; Add, then close Safari and launch it from the new icon. Because the page declares itself a full-screen web app, it opens with no Safari bars, no banner and no login.</li>
+      <li>Settings &rarr; Display &amp; Brightness &rarr; Auto-Lock &rarr; <b>Never</b>, and leave it plugged in. Optional: Settings &rarr; Accessibility &rarr; <b>Guided Access</b> locks it to this one page.</li>
+    </ol>
+    <p style="margin:8px 0 0 0;">Until the standalone page is at its own address, the quick route in a browser is the <b>Full screen</b> button at the top right: it steps over the banner and the Safari bars for as long as it stays open. While full screen it deliberately does not auto-reload, because a reload would kick it back out and bring the banner with it. The clock and countdowns keep ticking either way, and the amber stale warning still shows if the feed gets old.</p>
+    <p style="margin:8px 0 0 0;">This copy carries the feed from <b>Mon 14 Dec, 13:14</b>. A live no-login feed for the mini still needs wiring up, so treat this as the ready-to-go screen, not yet the self-feeding one.</p>
+  </div>
+
+  <section id="hero" aria-label="Now and next">
+    <div class="hero-top"><span id="heroLabel">Next</span><span id="heroTime"></span></div>
+    <h1 id="heroTitle">Loading</h1>
+    <div id="heroWhere"></div>
+    <div id="heroThen"></div>
+  </section>
+
+  <div class="strip">
+    <section id="dutyBox" aria-label="Duty post">
+      <div class="kicker" id="dutyLabel">Duty</div>
+      <div id="dutyMain">No duties flagged today</div>
+      <div id="dutySub">Strategy Day offsite today. No SatNav duties.</div>
+    </section>
+    <section id="periodBox" aria-label="Period clock">
+      <div class="kicker">Period clock</div>
+      <div class="periods" id="periods"></div>
+      <div id="periodSub"></div>
+    </section>
+  </div>
+
+  <div class="grid">
+    <div class="col col-a">
+      <section class="panel" aria-label="Today">
+        <h2 class="teal">Today</h2>
+        <ul id="todayList"></ul>
+      </section>
+      <section class="panel" id="visitorsPanel" aria-label="Visitors today">
+        <h2 class="teal">Visitors today</h2>
+        <ul>
+          <li><span class="t">All day</span><span class="grow">Richard S <span class="where">&middot; SIP Visit 3, Dan offsite</span></span></li>
+        </ul>
+      </section>
+    </div>
+
+    <div class="col col-b">
+      <section class="panel" id="duePanel" aria-label="Due soon">
+        <h2 class="lilac">Due soon</h2>
+        <ul id="dueList"></ul>
+      </section>
+      <section class="panel" aria-label="EHCP pipeline this week">
+        <h2 class="teal">EHCP pipeline</h2>
+        <div class="counts">
+          <div class="count hot"><b>2</b><span>Due today</span></div>
+          <div class="count"><b>3</b><span>Reviews</span></div>
+          <div class="count"><b>5</b><span>Thu consults</span></div>
+        </div>
+        <ul class="pipe">
+          <li class="hot">
+            <span class="pipe-when">Today</span>
+            <span class="grow"><b>2 to clear today.</b>
+            <span class="pipe-sub">Setting statement &middot; Huseyin H &middot; Consultation &middot; Noah H</span></span>
+          </li>
+          <li>
+            <span class="pipe-when">Tue&ndash;Wed</span>
+            <span class="grow"><b>3 reviews.</b>
+            <span class="pipe-sub">Tue 12:30 at CTS &middot; Tue 14:00 emergency, <span class="flag">clashes with P5 On Call 1</span> &middot; Wed 09:00</span></span>
+          </li>
+          <li>
+            <span class="pipe-when">Thu 17</span>
+            <span class="grow"><b>5 Sept 27 consultations.</b>
+            <span class="pipe-sub">Freddy J &middot; Derran M &middot; Felicity A &middot; Junior C &middot; Adriadne R. One batch.</span></span>
+          </li>
+          <li>
+            <span class="pipe-when">Fri 18</span>
+            <span class="grow"><b>RSA &middot; Thomas B.</b>
+            <span class="pipe-sub">Morning job: school closes 12:30.</span></span>
+          </li>
+        </ul>
+      </section>
+    </div>
+
+    <div class="col col-c">
+      <section class="panel" id="tonightPanel" aria-label="Tonight and tomorrow">
+        <h2 class="rose">Tonight</h2>
+        <div class="empty">Nothing flagged for tonight.</div>
+        <div class="tomorrow"><b>Tomorrow first:</b> Tue 08:30 &middot; Before School Duty, Student Crossing</div>
+      </section>
+      <section class="panel" aria-label="Heads up">
+        <h2 class="rose">Heads up</h2>
+        <ul id="headsList"></ul>
+      </section>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<footer id="ticker" aria-label="Heads-up ticker"><div id="tickerTrack"></div></footer>
+
+<script>
+/* Desk Dashboard Mini: deliberately plain JS for iOS 12 Safari.
+   Feed snapshot: Mon 14 Dec 2026, updated 13:14 Europe/London.
+   Privacy: first names and initials only, EHCP review times and
+   types but no surnames or case detail, no links. */
+var FEED_DATE = "2026-12-14";
+var FEED_UPDATED = new Date(2026, 11, 14, 13, 14, 0);
+var FEED_LABEL = "Mon 14 Dec, 13:14";
+
+var EVENTS = [
+  { title:"Richard S (SIP) Visit 3", start:null, end:null, allDay:true,  where:"", kind:"#C8A0D8" },
+  { title:"Book Tesco slot",         start:"07:00", end:"08:00", where:"", kind:"#D97BA6" },
+  { title:"Strategy Day",            start:"08:00", end:"16:00", where:"Offsite", kind:"#7E6B96" },
+  { title:"Parent Meeting \u00B7 Lukas P", start:"09:30", end:"10:30", where:"Online", kind:"#5CB8B5" },
+  { title:"NPQ SENCo Apply",         start:"10:00", end:"11:00", where:"Online", kind:"#5CB8B5" },
+  { title:"TFTF Meeting",            start:"12:00", end:"13:00", where:"KSA SF214", kind:"#5CB8B5" },
+  { title:"Busy",                    start:"14:15", end:"15:00", where:"", kind:"#7E6B96" },
+  { title:"Max Christingle",         start:"14:15", end:"15:15", where:"", kind:"#D97BA6" },
+  { title:"Safer Recruitment (SLT only)", start:"15:15", end:"16:15", where:"", kind:"#5CB8B5" },
+  { title:"SLT Meeting",             start:"15:30", end:"17:00", where:"TBC", kind:"#5CB8B5" }
+];
+
+var DUTIES = []; /* none today: Strategy Day offsite */
+
+var DUE = [
+  { title:"Setting Statement \u00B7 Huseyin H", due:"Today", hot:true },
+  { title:"Consultation \u00B7 Noah H", due:"Today", hot:true },
+  { title:"Sept 27 consult \u00B7 Freddy J", due:"Thu 17 Dec", hot:false },
+  { title:"Sept 27 consult \u00B7 Derran M", due:"Thu 17 Dec", hot:false },
+  { title:"Sept 27 consult \u00B7 Felicity A", due:"Thu 17 Dec", hot:false },
+  { title:"Sept 27 consult \u00B7 Junior C", due:"Thu 17 Dec", hot:false },
+  { title:"Sept 27 consult \u00B7 Adriadne R", due:"Thu 17 Dec", hot:false },
+  { title:"RSA \u00B7 Thomas B", due:"Fri 18 Dec", hot:false }
+];
+
+var HEADS = [
+  { text:"SatNav rota not on calendar: Tue P5 On Call 1 clashes with emergency review 14:00. Needs a decision.", hot:true },
+  { text:"Tue is Christmas dinner and jumper day. Max disco 15:30.", hot:false },
+  { text:"Five Sept 2027 consultations land Thu 17 Dec. Batch them.", hot:false },
+  { text:"School closes 12:30 Fri 18 Dec.", hot:false },
+  { text:"Hugo party RSVP due Sun 20 Dec.", hot:false }
+];
+
+var PERIODS = [
+  { name:"P1", start:"09:00", end:"10:00" },
+  { name:"P2", start:"10:00", end:"11:00" },
+  { name:"P3", start:"11:20", end:"12:20" },
+  { name:"P4", start:"12:20", end:"13:20" },
+  { name:"Lunch", start:"13:20", end:"14:00" },
+  { name:"P5", start:"14:00", end:"15:00" }
+];
+
+function $(id) { return document.getElementById(id); }
+function pad(n) { return (n < 10 ? "0" : "") + n; }
+function mins(hm) { var p = hm.split(":"); return parseInt(p[0],10)*60 + parseInt(p[1],10); }
+function dur(m) {
+  if (m <= 0) return "now";
+  if (m < 60) return m + " min";
+  var h = Math.floor(m/60), r = m % 60;
+  return r === 0 ? h + "h" : h + "h " + pad(r);
+}
+function esc(s) {
+  return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+function dateKey(d) { return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()); }
+
+var DAYS = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+var MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+
+function renderStatic() {
+  var html = "", i;
+  for (i = 0; i < DUE.length; i++) {
+    html += "<li><span class='grow'>" + esc(DUE[i].title) + "</span>" +
+            "<span class='pill" + (DUE[i].hot ? " hot" : "") + "'>" + esc(DUE[i].due) + "</span></li>";
+  }
+  $("dueList").innerHTML = html;
+
+  html = "";
+  for (i = 0; i < HEADS.length; i++) {
+    html += "<li" + (HEADS[i].hot ? " class='live'" : "") + ">" +
+            "<span class='dot' style='background:" + (HEADS[i].hot ? "#D97BA6" : "#5CB8B5") + "'></span>" +
+            "<span class='grow'>" + esc(HEADS[i].text) + "</span></li>";
+  }
+  $("headsList").innerHTML = html;
+
+  html = "";
+  for (i = 0; i < PERIODS.length; i++) {
+    html += "<div class='per' id='per" + i + "'><b>" + PERIODS[i].name + "</b><span>" + PERIODS[i].start + "</span></div>";
+  }
+  $("periods").innerHTML = html;
+
+  var items = [
+    "Visitor: Richard S \u00B7 all day \u00B7 SIP Visit 3",
+    "EHCP: 2 due today, 3 reviews Tue to Wed, 5 Sept 27 consultations Thu, RSA Fri",
+    "Tomorrow first: Tue 08:30 Before School Duty, Student Crossing"
+  ];
+  for (i = 0; i < HEADS.length; i++) items.push(HEADS[i].text);
+  var track = "";
+  for (var copy = 0; copy < 2; copy++) {
+    for (i = 0; i < items.length; i++) {
+      track += esc(items[i]) + "<span class='sep'>///</span>";
+    }
+  }
+  $("tickerTrack").innerHTML = track;
+}
+
+function tick() {
+  var now = new Date();
+  var nowMin = now.getHours()*60 + now.getMinutes();
+  var isFeedDay = dateKey(now) === FEED_DATE;
+  var dow = now.getDay();
+  var weekend = (dow === 0 || dow === 6);
+
+  $("clock").innerHTML = pad(now.getHours()) + ":" + pad(now.getMinutes());
+  $("day").innerHTML = DAYS[dow] + " " + now.getDate() + " " + MONTHS[now.getMonth()];
+
+  /* Modes */
+  var mode = "School day";
+  var bodyClass = "";
+  if (weekend) { mode = "Weekend"; bodyClass = "dim"; }
+  else if (nowMin < 8*60+30) { mode = "Before school"; bodyClass = "mode-morning"; }
+  else if (nowMin >= 17*60) { mode = "Evening"; bodyClass = "mode-evening" + (nowMin >= 19*60 ? " dim" : ""); }
+  if (isFullscreen) bodyClass += (bodyClass ? " " : "") + "is-fullscreen";
+  document.body.className = bodyClass;
+  mode += " \u00B7 feed " + FEED_LABEL + (navigator.onLine ? "" : " \u00B7 offline");
+  $("modeLabel").innerHTML = mode;
+
+  /* Pixel shift each hour so nothing burns into a 2013 screen */
+  var sx = -((now.getHours() % 3) * 2);
+  var sy = -((now.getHours() % 2) * 2);
+  var shift = "translate(" + sx + "px," + sy + "px)";
+  $("shift").style.webkitTransform = shift;
+  $("shift").style.transform = shift;
+
+  /* Honest staleness */
+  var ageMin = Math.floor((now.getTime() - FEED_UPDATED.getTime()) / 60000);
+  var staleEl = $("stale");
+  if (!isFeedDay) {
+    staleEl.style.display = "block";
+    staleEl.innerHTML = "Last updated " + FEED_LABEL + " \u00B7 this feed is not from today, so times below may be stale.";
+  } else if (ageMin > 180 || !navigator.onLine) {
+    staleEl.style.display = "block";
+    staleEl.innerHTML = "Last updated " + FEED_LABEL + " \u00B7 may be stale" + (navigator.onLine ? "." : " \u00B7 offline, showing last feed.");
+  } else {
+    staleEl.style.display = "none";
+  }
+
+  /* NOW / NEXT: most recently started current event wins */
+  var current = null, next = null, i, e;
+  if (isFeedDay) {
+    for (i = 0; i < EVENTS.length; i++) {
+      e = EVENTS[i];
+      if (e.allDay) continue;
+      if (mins(e.start) <= nowMin && nowMin < mins(e.end)) {
+        if (!current || mins(e.start) > mins(current.start)) current = e;
+      }
+      if (mins(e.start) > nowMin && (!next || mins(e.start) < mins(next.start))) next = e;
+    }
+  }
+  var hero = current || next;
+  var heroEl = $("hero");
+  heroEl.className = current ? "now" : "";
+  if (!current && next && mins(next.start) - nowMin <= 10) heroEl.className = "urgent";
+  if (hero) {
+    $("heroLabel").innerHTML = current ? "Now" : "Next";
+    $("heroTime").innerHTML = hero.start + "\u2013" + hero.end + " \u00B7 " +
+      (current ? "ends in " + dur(mins(hero.end) - nowMin)
+               : (mins(hero.start) - nowMin <= 10 ? "starts in " + dur(mins(hero.start) - nowMin) + " \u00B7 get moving"
+                                                  : "in " + dur(mins(hero.start) - nowMin)));
+    $("heroTitle").innerHTML = esc(hero.title);
+    $("heroWhere").innerHTML = hero.where ? esc(hero.where) : "";
+    $("heroWhere").style.display = hero.where ? "block" : "none";
+    $("heroThen").innerHTML = (current && next)
+      ? "Then " + next.start + " \u00B7 " + esc(next.title) + (next.where ? " \u00B7 " + esc(next.where) : "")
+      : "";
+  } else {
+    $("heroLabel").innerHTML = "Today";
+    $("heroTime").innerHTML = isFeedDay ? "" : "feed from " + FEED_LABEL;
+    $("heroTitle").innerHTML = isFeedDay ? "Done for today" : "Waiting for a fresh feed";
+    $("heroWhere").style.display = "none";
+    $("heroThen").innerHTML = "Tomorrow first: Tue 08:30 \u00B7 Before School Duty, Student Crossing";
+  }
+
+  /* Today list */
+  var html = "";
+  for (i = 0; i < EVENTS.length; i++) {
+    e = EVENTS[i];
+    var cls = "";
+    if (isFeedDay && !e.allDay && mins(e.end) <= nowMin) cls = "past";
+    if (e === current) cls = "live";
+    html += "<li class='" + cls + "'><span class='t'>" + (e.allDay ? "All day" : e.start) + "</span>" +
+            "<span class='dot' style='background:" + e.kind + "'></span>" +
+            "<span class='grow'>" + esc(e.title) +
+            (e.where ? " <span class='where'>\u00B7 " + esc(e.where) + "</span>" : "") + "</span>" +
+            (e.allDay ? "" : "<span class='end'>" + e.end + "</span>") + "</li>";
+  }
+  $("todayList").innerHTML = html;
+
+  /* Period clock */
+  var livePer = null;
+  for (i = 0; i < PERIODS.length; i++) {
+    var el = $("per" + i);
+    if (!el) continue;
+    var p = PERIODS[i];
+    el.className = "per" + (nowMin >= mins(p.end) ? " done" : (nowMin >= mins(p.start) ? " live" : ""));
+    if (nowMin >= mins(p.start) && nowMin < mins(p.end)) livePer = p;
+  }
+  var lunchIn = mins("13:20") - nowMin, endIn = mins("15:00") - nowMin;
+  if (weekend) $("periodSub").innerHTML = "No school today.";
+  else if (livePer) $("periodSub").innerHTML = livePer.name + " ends in " + dur(mins(livePer.end) - nowMin) +
+      (lunchIn > 0 ? " \u00B7 lunch in " + dur(lunchIn) : "") +
+      (endIn > 0 ? " \u00B7 school ends in " + dur(endIn) : "");
+  else if (nowMin < mins("09:00")) $("periodSub").innerHTML = "P1 starts in " + dur(mins("09:00") - nowMin) + ".";
+  else if (nowMin < mins("11:20")) $("periodSub").innerHTML = "Break \u00B7 P3 in " + dur(mins("11:20") - nowMin) + ".";
+  else $("periodSub").innerHTML = "School day done \u00B7 SLT to 17:00.";
+}
+
+$("setupBtn").onclick = function () {
+  var s = $("setup");
+  s.style.display = (s.style.display === "block") ? "none" : "block";
+};
+
+/* Full screen: steps over the Muse share banner and the Safari bars.
+   Plain prefixed calls for iOS 12 Safari on the mini. */
+var isFullscreen = false;
+function fsElement() {
+  return document.fullscreenElement || document.webkitFullscreenElement || null;
+}
+function showSetup() { $("setup").style.display = "block"; }
+function syncFullscreen() {
+  isFullscreen = !!fsElement();
+  $("fsBtn").innerHTML = isFullscreen ? "Exit full screen" : "Full screen";
+  tick();
+}
+$("fsBtn").onclick = function () {
+  try {
+    if (fsElement()) {
+      if (document.exitFullscreen) document.exitFullscreen();
+      else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      return;
+    }
+    var el = document.documentElement;
+    var result = null;
+    if (el.requestFullscreen) result = el.requestFullscreen();
+    else if (el.webkitRequestFullscreen) result = el.webkitRequestFullscreen();
+    else { showSetup(); return; }
+    /* The share-page wrapper can refuse this; if it does, show the
+       setup steps instead of failing silently. */
+    if (result && result.catch) result.catch(function () { showSetup(); });
+  } catch (err) {
+    showSetup();
+  }
+};
+document.addEventListener("fullscreenchange", syncFullscreen, false);
+document.addEventListener("webkitfullscreenchange", syncFullscreen, false);
+
+renderStatic();
+tick();
+setInterval(tick, 15000);
+
+/* Self-reload to pick up a fresh feed, but only while online and
+   not full screen: reloading offline would swap this screen for a
+   Safari error, and reloading full screen would drop out of it and
+   bring the share banner back. Clock and countdowns tick locally
+   either way, and the stale warning still shows. */
+setInterval(function () {
+  if (navigator.onLine && !fsElement()) { window.location.reload(); }
+}, 5 * 60 * 1000);
+
+window.addEventListener("offline", tick, false);
+window.addEventListener("online", tick, false);
+</script>
+</body>
+</html>
