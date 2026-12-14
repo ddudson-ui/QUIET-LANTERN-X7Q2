@@ -26,7 +26,8 @@
   }
   #shift { -webkit-transition: -webkit-transform 2s ease; transition: transform 2s ease; }
   body.dim #shift { opacity:.55; }
-  .wrap { max-width:1340px; margin:0 auto; padding:10px 16px 58px 16px; }
+  .wrap { max-width:1340px; margin:0 auto; padding:10px 16px 58px 16px;
+          -webkit-transform-origin:50% 0; transform-origin:50% 0; }
 
   /* Header: clock, date, Week label only */
   header { display:-webkit-flex; display:flex; -webkit-align-items:flex-end; align-items:flex-end; -webkit-flex-wrap:wrap; flex-wrap:wrap; }
@@ -146,8 +147,46 @@
   @media (prefers-reduced-motion: reduce) { #tickerTrack { -webkit-animation:none; animation:none; } }
 
 
-  /* iPad mini landscape (1024x768): everything on one screen, no scroll */
-  @media (min-width: 761px) and (max-height: 980px) {
+  /* iPad Pro landscape (height around 1024): moderately tightened so the
+     whole board, stale banner included, sits above the ticker */
+  @media (min-width: 761px) and (max-height: 1150px) {
+    .wrap { padding:8px 16px 52px 16px; }
+    #clock { font-size:58px; }
+    #day { font-size:22px; }
+    .week { font-size:15px; padding:2px 12px; margin-top:4px; }
+    #modeLabel { font-size:14px; margin-bottom:4px; }
+    #stale { margin-top:8px; font-size:16px; padding:8px 14px; }
+    #hero { margin-top:8px; padding:10px 20px 11px 20px; }
+    #heroLabel { font-size:21px; } #heroTime { font-size:21px; }
+    #heroTitle { font-size:38px; }
+    #heroWhere { font-size:18px; } #heroThen { font-size:16px; margin-top:3px; }
+    .strip { margin-top:8px; }
+    .strip > section { padding:9px 15px; }
+    #dutyMain { font-size:21px; } #dutySub { font-size:16px; }
+    .periods { margin-top:6px; }
+    .per { padding:5px 2px; }
+    .per b { font-size:16px; } .per span { font-size:12px; }
+    #periodSub { font-size:16px; margin-top:6px; }
+    .grid { margin-top:8px; }
+    .panel { padding:9px 15px; margin-bottom:8px; }
+    .panel h2 { font-size:16px; margin-bottom:3px; }
+    li { font-size:15px; padding:3.5px 0; line-height:1.28; }
+    .pill { font-size:13px; padding:2px 9px; }
+    .headbtn { min-height:34px; padding:6px 14px; font-size:15px; }
+    .counts { margin:3px 0 6px 0; }
+    .count { padding:6px 2px; }
+    .count b { font-size:24px; }
+    .count span { font-size:11.5px; }
+    .pipe-when { width:60px; font-size:12.5px; }
+    .pipe b { font-size:15px; }
+    .pipe-sub { font-size:13.5px; }
+    .empty, .tomorrow { font-size:16px; }
+    .tomorrow { padding-top:7px; }
+    #tickerTrack { font-size:17px; padding:8px 0; }
+  }
+  /* iPad mini landscape (1024x768) and 11-inch Pro (height 834):
+     everything on one screen, no scroll */
+  @media (min-width: 761px) and (max-height: 900px) {
     .wrap { padding:6px 14px 48px 14px; }
     #clock { font-size:48px; }
     #day { font-size:19px; }
@@ -535,11 +574,55 @@ function tick() {
   else if (nowMin < mins("09:00")) $("periodSub").innerHTML = "P1 starts in " + dur(mins("09:00") - nowMin) + ".";
   else if (nowMin < mins("11:20")) $("periodSub").innerHTML = "Break \u00B7 P3 in " + dur(mins("11:20") - nowMin) + ".";
   else $("periodSub").innerHTML = "School day done \u00B7 SLT to 17:00.";
+
+  fitScreen();
+}
+
+/* Fit to screen: on tablet widths the board must sit wholly above the
+   ticker, full screen or not, whatever the feed length or whether the
+   stale banner is showing. If it is a touch too tall, scale it down a
+   fraction rather than leaving a slight scroll. Only down to 78%:
+   beyond that (setup panel open, a very long feed) scrolling returns
+   so nothing becomes unreadably small. Phones keep their stacked
+   scroll. Plain transform maths for iOS 12 Safari. */
+function fitScreen() {
+  var wrap = document.querySelector(".wrap");
+  var shift = $("shift");
+  var ticker = $("ticker");
+  if (!wrap || !shift || !ticker) return;
+  function clearFit(scrollable) {
+    wrap.style.webkitTransform = "";
+    wrap.style.transform = "";
+    wrap.style.paddingBottom = "";
+    shift.style.height = "";
+    shift.style.overflow = "";
+    document.documentElement.style.overflow = scrollable ? "" : "hidden";
+    document.body.style.overflow = scrollable ? "" : "hidden";
+  }
+  if (window.innerWidth < 761) { clearFit(true); return; }
+  /* The ticker height is subtracted below, so the wrap only needs a
+     small breathing gap at its foot while fitting. */
+  wrap.style.paddingBottom = "10px";
+  var available = window.innerHeight - ticker.offsetHeight - 6;
+  var natural = wrap.offsetHeight;
+  if (available <= 0 || natural <= 0) { clearFit(true); return; }
+  var scale = available / natural;
+  if (scale >= 1) { clearFit(false); wrap.style.paddingBottom = "10px"; return; }
+  if (scale < 0.78) { clearFit(true); return; }
+  var t = "scale(" + scale + ")";
+  wrap.style.webkitTransform = t;
+  wrap.style.transform = t;
+  shift.style.height = Math.ceil(natural * scale) + "px";
+  shift.style.overflow = "hidden";
+  document.documentElement.style.overflow = "hidden";
+  document.body.style.overflow = "hidden";
+  window.scrollTo(0, 0);
 }
 
 $("setupBtn").onclick = function () {
   var s = $("setup");
   s.style.display = (s.style.display === "block") ? "none" : "block";
+  fitScreen();
 };
 
 /* Full screen: steps over the Muse share banner and the Safari bars.
@@ -553,6 +636,8 @@ function syncFullscreen() {
   isFullscreen = !!fsElement();
   $("fsBtn").innerHTML = isFullscreen ? "Exit full screen" : "Full screen";
   tick();
+  setTimeout(fitScreen, 120);
+  setTimeout(fitScreen, 400);
 }
 $("fsBtn").onclick = function () {
   try {
@@ -591,6 +676,12 @@ setInterval(function () {
 
 window.addEventListener("offline", tick, false);
 window.addEventListener("online", tick, false);
+window.addEventListener("resize", fitScreen, false);
+window.addEventListener("orientationchange", function () {
+  setTimeout(fitScreen, 120);
+  setTimeout(fitScreen, 400);
+}, false);
+setTimeout(fitScreen, 300);
 </script>
 </body>
 </html>
