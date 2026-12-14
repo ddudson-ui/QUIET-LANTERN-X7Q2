@@ -165,6 +165,58 @@
   .tomorrow { border-top:1px solid #453058; padding-top:9px; margin-top:4px; font-size:18px; }
   .tomorrow b { color:#C8A0D8; }
 
+  /* Pomodoro, bottom left under Visitors: fills the short left
+     column. Teal while focusing, rose on a break, and the whole
+     panel flashes when a phase ends so it registers from across
+     the room without needing sound. */
+  #pomPanel { margin-bottom:0; }
+  .pom-top { display:-webkit-flex; display:flex; -webkit-align-items:center; align-items:center;
+             -webkit-justify-content:space-between; justify-content:space-between; }
+  .pom-top h2 { margin:0; }
+  #pomPhase { background:#5CB8B5; color:#10201F; font-size:14px; font-weight:900;
+              text-transform:uppercase; letter-spacing:1px; padding:3px 12px;
+              border-radius:999px; white-space:nowrap; }
+  #pomPanel.break #pomPhase { background:#D97BA6; color:#2A1020; }
+  .pom-main { display:-webkit-flex; display:flex; -webkit-align-items:center; align-items:center;
+              margin-top:2px; }
+  #pomTime { font-size:52px; line-height:1; font-weight:900; letter-spacing:-1px;
+             font-variant-numeric: tabular-nums; margin-right:auto; }
+  .pom-btn { min-height:44px; padding:8px 18px; border-radius:999px; border:1px solid #453058;
+             background:#1E1428; color:#F4EFE6; font-size:16px; font-weight:800; cursor:pointer;
+             font-family:inherit; margin-left:8px; -webkit-flex:none; flex:none;
+             -webkit-tap-highlight-color:transparent; }
+  #pomStart { background:#5CB8B5; border-color:#5CB8B5; color:#10201F; min-width:104px; }
+  #pomPanel.break #pomStart { background:#D97BA6; border-color:#D97BA6; color:#2A1020; }
+  .pom-track { height:9px; border-radius:999px; background:#1E1428; margin-top:8px; overflow:hidden; }
+  #pomFill { height:100%; width:0; border-radius:999px; background:#5CB8B5; }
+  #pomPanel.break #pomFill { background:#D97BA6; }
+  .pom-bottom { display:-webkit-flex; display:flex; -webkit-align-items:center; align-items:center;
+                margin-top:8px; }
+  .pom-preset { min-height:38px; padding:6px 14px; border-radius:999px; border:1px solid #453058;
+                background:#1E1428; color:#B9A8C9; font-size:15px; font-weight:800; cursor:pointer;
+                font-family:inherit; margin-right:8px; -webkit-flex:none; flex:none;
+                font-variant-numeric: tabular-nums; -webkit-tap-highlight-color:transparent; }
+  .pom-preset.active { background:#6B2F63; border-color:#C8A0D8; color:#F4EFE6; }
+  #pomStatus { margin-left:auto; color:#B9A8C9; font-size:15px; font-weight:700;
+               text-align:right; white-space:nowrap; }
+  /* Phase-end flash: colour, not just motion, so it still reads
+     with reduced motion on. */
+  #pomPanel.flash-focus { background:#5CB8B5; color:#10201F; }
+  #pomPanel.flash-break { background:#D97BA6; color:#2A1020; }
+  #pomPanel.flash-focus h2, #pomPanel.flash-break h2,
+  #pomPanel.flash-focus #pomStatus, #pomPanel.flash-break #pomStatus { color:#2A1020; }
+  #pomPanel.flash-focus .pom-track, #pomPanel.flash-break .pom-track { background:rgba(30,20,40,.35); }
+  @media (prefers-reduced-motion: no-preference) {
+    #pomPanel.flash-focus { -webkit-animation:pomFlash .7s ease-in-out 6 alternate;
+                            animation:pomFlash .7s ease-in-out 6 alternate; }
+    #pomPanel.flash-break { -webkit-animation:pomFlashBreak .7s ease-in-out 6 alternate;
+                            animation:pomFlashBreak .7s ease-in-out 6 alternate; }
+  }
+  @-webkit-keyframes pomFlash { from { background:#2A1C3A; } to { background:#5CB8B5; } }
+  @keyframes pomFlash { from { background:#2A1C3A; } to { background:#5CB8B5; } }
+  @-webkit-keyframes pomFlashBreak { from { background:#2A1C3A; } to { background:#D97BA6; } }
+  @keyframes pomFlashBreak { from { background:#2A1C3A; } to { background:#D97BA6; } }
+
   /* Mode emphasis: morning leads with visitors/deadlines, evening with tonight */
   body.mode-morning #visitorsPanel, body.mode-morning #duePanel { outline:2px solid #5CB8B5; }
   body.mode-evening #tonightPanel { -webkit-order:-1; order:-1; outline:2px solid #D97BA6; }
@@ -217,6 +269,14 @@
     .pipe-sub { font-size:13.5px; }
     .empty, .tomorrow { font-size:16px; }
     .tomorrow { padding-top:7px; }
+    #pomTime { font-size:44px; }
+    #pomPhase { font-size:13px; padding:2px 11px; }
+    .pom-btn { min-height:42px; padding:7px 16px; font-size:15px; }
+    #pomStart { min-width:96px; }
+    .pom-track { height:8px; margin-top:7px; }
+    .pom-bottom { margin-top:7px; }
+    .pom-preset { min-height:36px; padding:5px 13px; font-size:14px; }
+    #pomStatus { font-size:14px; }
     #tickerTrack { font-size:17px; padding:8px 0; }
   }
   /* iPad mini landscape (1024x768) and 11-inch Pro (height 834):
@@ -255,6 +315,14 @@
     .pipe-sub { font-size:13px; }
     .empty, .tomorrow { font-size:14px; }
     .tomorrow { padding-top:6px; }
+    #pomTime { font-size:38px; }
+    #pomPhase { font-size:12px; padding:2px 10px; }
+    .pom-btn { min-height:40px; padding:6px 14px; font-size:14px; margin-left:7px; }
+    #pomStart { min-width:88px; }
+    .pom-track { height:7px; margin-top:6px; }
+    .pom-bottom { margin-top:6px; }
+    .pom-preset { min-height:34px; padding:4px 12px; font-size:13px; margin-right:7px; }
+    #pomStatus { font-size:13px; }
     #tickerTrack { font-size:15px; padding:7px 0; }
   }
   /* Phone / portrait: stack, still no sideways scroll */
@@ -278,6 +346,10 @@
     #modeLabel { font-size:13px; white-space:normal; }
     #version, .headbtn { -webkit-flex:none; flex:none; }
     #fsBtn { margin-left:auto; }
+    #pomPanel { margin-bottom:10px; }
+    #pomTime { font-size:46px; }
+    .pom-btn { min-height:48px; padding:8px 16px; }
+    .pom-preset { min-height:42px; }
   }
 </style>
 </head>
@@ -331,6 +403,23 @@
         <ul>
           <li><span class="t">All day</span><span class="grow">Richard S <span class="where">&middot; SIP Visit 3, Dan offsite</span></span></li>
         </ul>
+      </section>
+      <section class="panel" id="pomPanel" aria-label="Pomodoro timer">
+        <div class="pom-top">
+          <h2 class="teal">Pomodoro</h2>
+          <span id="pomPhase">Focus &middot; 25</span>
+        </div>
+        <div class="pom-main">
+          <div id="pomTime" role="timer" aria-label="Time remaining">25:00</div>
+          <button id="pomStart" class="pom-btn" type="button">Start</button>
+          <button id="pomReset" class="pom-btn" type="button">Reset</button>
+        </div>
+        <div class="pom-track"><div id="pomFill"></div></div>
+        <div class="pom-bottom">
+          <button id="pomPreset25" class="pom-preset active" type="button" aria-pressed="true">25 / 5</button>
+          <button id="pomPreset50" class="pom-preset" type="button" aria-pressed="false">50 / 10</button>
+          <span id="pomStatus" aria-live="polite">Round 1 &middot; ready</span>
+        </div>
       </section>
     </div>
 
@@ -396,7 +485,7 @@
     </div>
     <div class="headright">
       <div id="modeLabel"></div>
-      <span id="version">v7</span>
+      <span id="version">v8</span>
       <button id="fsBtn" class="headbtn" type="button">Full screen</button><button id="setupBtn" class="headbtn" type="button">Mini setup</button>
     </div>
   </header>
@@ -754,6 +843,249 @@ $("fsBtn").onclick = function () {
 document.addEventListener("fullscreenchange", syncFullscreen, false);
 document.addEventListener("webkitfullscreenchange", syncFullscreen, false);
 
+/* Pomodoro: focus/break timer, bottom left under Visitors.
+   Plain ES5 for iOS 12 Safari. Time is always derived from a
+   stored end timestamp, never counted down tick by tick, so a
+   throttled interval or a reload cannot make it drift.
+   Persistence is the URL hash (#pom=...): the five-minute
+   cache-busting self-reload below already preserves the hash,
+   so a running timer carries its end time across the reload
+   and lands back mid-phase. No storage, nothing to clear.
+   Sound is a bonus only: the AudioContext is created on the
+   Start tap (a real user gesture, so no autoplay fight) and
+   the phase-end flash is the signal that always works. */
+var pomPreset = 25;            /* focus minutes; break is 5, or 10 for the 50 preset */
+var pomPhase = "focus";        /* "focus" or "break" */
+var pomState = "idle";         /* "idle", "running" or "paused" */
+var pomEnd = 0;                /* epoch ms the current phase ends, while running */
+var pomRemaining = 25 * 60000; /* ms left, while idle or paused */
+var pomRound = 1;
+var pomAudio = null;
+var pomFlashClass = "";
+var pomMessage = "";
+var pomFlashTimer = null;
+var pomLastSec = -1;
+
+function pomFocusMs() { return pomPreset * 60000; }
+function pomBreakMs() { return (pomPreset === 50 ? 10 : 5) * 60000; }
+function pomPhaseMs() { return pomPhase === "focus" ? pomFocusMs() : pomBreakMs(); }
+function pomLeftMs() {
+  if (pomState === "running") return Math.max(0, pomEnd - new Date().getTime());
+  return pomRemaining;
+}
+function pomSetText(el, text) { if (el && el.innerHTML !== text) el.innerHTML = text; }
+
+function pomSave() {
+  var state = pomState === "running" ? "r" : (pomState === "paused" ? "p" : "i");
+  var value = pomState === "running" ? pomEnd : Math.round(pomRemaining);
+  var hash = "#pom=" + pomPhase + "," + pomPreset + "," + pomRound + "," + state + "," + value;
+  try {
+    if (window.history && window.history.replaceState) {
+      window.history.replaceState(null, "", hash);
+      return;
+    }
+  } catch (err) { /* fall through to the plain hash write */ }
+  try { window.location.hash = hash; } catch (err2) { /* timer still runs without it */ }
+}
+
+/* Restore from the hash after a reload. Returns true if a phase
+   ended while the page was away, so the new phase can flash. */
+function pomLoad() {
+  var m = /^#pom=(focus|break),(25|50),(\d{1,2}),([rpi]),(\d+)$/.exec(window.location.hash || "");
+  if (!m) return false;
+  pomPhase = m[1];
+  pomPreset = parseInt(m[2], 10);
+  pomRound = Math.max(1, parseInt(m[3], 10));
+  var value = parseInt(m[5], 10);
+  if (m[4] === "r") {
+    pomState = "running";
+    pomEnd = value;
+    var now = new Date().getTime();
+    if (now >= pomEnd) {
+      /* Expired by more than a full cycle means the page was
+         away for hours (overnight, a bookmarked link), not a
+         five-minute reload: stop rather than resurrect a
+         zombie timer mid-break the next morning. */
+      if (now - pomEnd > pomFocusMs() + pomBreakMs()) {
+        pomPhase = "focus"; pomRound = 1; pomState = "idle";
+        pomRemaining = pomFocusMs();
+        pomSave();
+        return false;
+      }
+      while (now >= pomEnd) {
+        pomPhase = pomPhase === "focus" ? "break" : "focus";
+        if (pomPhase === "focus") pomRound++;
+        pomEnd += pomPhaseMs();
+      }
+      pomSave();
+      return true;
+    }
+  } else {
+    pomState = m[4] === "p" ? "paused" : "idle";
+    pomRemaining = Math.min(Math.max(value, 0), pomPhaseMs());
+    if (pomRemaining <= 0) {
+      pomPhase = "focus"; pomState = "idle"; pomRemaining = pomFocusMs();
+    }
+  }
+  return false;
+}
+
+function pomRender() {
+  var panel = $("pomPanel");
+  if (!panel) return;
+  var cls = "panel" + (pomPhase === "break" ? " break" : "") +
+            (pomFlashClass ? " " + pomFlashClass : "");
+  if (panel.className !== cls) panel.className = cls;
+
+  var phaseMins = Math.round(pomPhaseMs() / 60000);
+  pomSetText($("pomPhase"),
+    (pomPhase === "focus" ? "Focus" : "Break") + " \u00B7 " + phaseMins);
+  pomSetText($("pomStart"),
+    pomState === "running" ? "Pause" : (pomState === "paused" ? "Resume" : "Start"));
+
+  var status = pomMessage;
+  if (!status) {
+    status = "Round " + pomRound + " \u00B7 " +
+      (pomState === "running" ? (pomPhase === "focus" ? "focusing" : "on a break")
+       : pomState === "paused" ? "paused" : "ready");
+  }
+  pomSetText($("pomStatus"), status);
+
+  var p25 = $("pomPreset25"), p50 = $("pomPreset50");
+  if (p25 && p25.className !== ("pom-preset" + (pomPreset === 25 ? " active" : ""))) {
+    p25.className = "pom-preset" + (pomPreset === 25 ? " active" : "");
+    p25.setAttribute("aria-pressed", pomPreset === 25 ? "true" : "false");
+  }
+  if (p50 && p50.className !== ("pom-preset" + (pomPreset === 50 ? " active" : ""))) {
+    p50.className = "pom-preset" + (pomPreset === 50 ? " active" : "");
+    p50.setAttribute("aria-pressed", pomPreset === 50 ? "true" : "false");
+  }
+
+  var left = pomLeftMs();
+  var secs = Math.ceil(left / 1000);
+  if (secs !== pomLastSec) {
+    pomLastSec = secs;
+    pomSetText($("pomTime"), pad(Math.floor(secs / 60)) + ":" + pad(secs % 60));
+    $("pomTime").setAttribute("aria-label",
+      "Time remaining " + Math.floor(secs / 60) + " minutes " + (secs % 60) + " seconds");
+  }
+  var done = 100 - (left / pomPhaseMs()) * 100;
+  if (done < 0) done = 0;
+  if (done > 100) done = 100;
+  $("pomFill").style.width = done.toFixed(1) + "%";
+}
+
+function pomFlash() {
+  pomFlashClass = pomPhase === "break" ? "flash-break" : "flash-focus";
+  pomMessage = pomPhase === "break" ? "Break \u00B7 step away" : "Focus \u00B7 back to it";
+  if (pomFlashTimer) clearTimeout(pomFlashTimer);
+  pomFlashTimer = setTimeout(function () {
+    pomFlashClass = "";
+    pomMessage = "";
+    pomRender();
+  }, 4200);
+  pomRender();
+}
+
+function pomUnlockAudio() {
+  try {
+    if (!pomAudio) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) pomAudio = new AC();
+    }
+    if (pomAudio && pomAudio.state === "suspended" && pomAudio.resume) pomAudio.resume();
+  } catch (err) { pomAudio = null; }
+}
+
+function pomBeep() {
+  if (!pomAudio) return;
+  try {
+    if (pomAudio.state === "suspended" && pomAudio.resume) pomAudio.resume();
+    /* Down two notes into a break, up into focus. */
+    var notes = pomPhase === "break" ? [880, 659] : [659, 880, 1175];
+    var t0 = pomAudio.currentTime;
+    for (var i = 0; i < notes.length; i++) {
+      var osc = pomAudio.createOscillator();
+      var gain = pomAudio.createGain();
+      var start = t0 + i * 0.22;
+      osc.type = "sine";
+      osc.frequency.value = notes[i];
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(0.14, start + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.45);
+      osc.connect(gain);
+      gain.connect(pomAudio.destination);
+      osc.start(start);
+      osc.stop(start + 0.5);
+    }
+  } catch (err) { /* the flash has already done the job */ }
+}
+
+function pomReset() {
+  pomPhase = "focus";
+  pomRound = 1;
+  pomState = "idle";
+  pomRemaining = pomFocusMs();
+  pomFlashClass = "";
+  pomMessage = "";
+  if (pomFlashTimer) clearTimeout(pomFlashTimer);
+  pomLastSec = -1;
+  pomSave();
+  pomRender();
+}
+
+function pomTick() {
+  if (pomState === "running") {
+    var now = new Date().getTime();
+    if (now >= pomEnd) {
+      if (now - pomEnd > pomFocusMs() + pomBreakMs()) {
+        /* Slept through more than a full cycle: stop clean. */
+        pomReset();
+        return;
+      }
+      /* Advance from the old end time, not from now, so the
+         cycle keeps its rhythm even if this tick ran late. */
+      while (now >= pomEnd) {
+        pomPhase = pomPhase === "focus" ? "break" : "focus";
+        if (pomPhase === "focus") pomRound++;
+        pomEnd += pomPhaseMs();
+      }
+      pomLastSec = -1;
+      pomSave();
+      pomBeep();
+      pomFlash();
+      return;
+    }
+  }
+  pomRender();
+}
+
+$("pomStart").onclick = function () {
+  pomUnlockAudio();
+  if (pomState === "running") {
+    pomRemaining = Math.max(0, pomEnd - new Date().getTime());
+    pomState = "paused";
+  } else {
+    pomEnd = new Date().getTime() + pomRemaining;
+    pomState = "running";
+  }
+  pomSave();
+  pomRender();
+};
+$("pomReset").onclick = function () { pomReset(); };
+function pomSetPreset(preset) {
+  if (preset === pomPreset) return;
+  pomPreset = preset;
+  pomReset();
+}
+$("pomPreset25").onclick = function () { pomSetPreset(25); };
+$("pomPreset50").onclick = function () { pomSetPreset(50); };
+
+var pomPhaseChangedWhileAway = pomLoad();
+pomRender();
+if (pomPhaseChangedWhileAway) pomFlash(); /* visual only: no tap yet, so no sound */
+setInterval(pomTick, 250);
+
 renderStatic();
 tick();
 setInterval(tick, 15000);
@@ -770,7 +1102,9 @@ setInterval(tick, 15000);
    happily re-serve that stale copy. A new query string is a new
    address as far as every cache is concerned, so the feed and the
    layout are always the latest pushed version. replace() keeps the
-   history from growing a new entry every five minutes. */
+   history from growing a new entry every five minutes. The hash is
+   carried over untouched, which is what lets a running Pomodoro
+   keep its end time across the reload. */
 setInterval(function () {
   if (navigator.onLine && !fsElement()) {
     window.location.replace(window.location.pathname +
