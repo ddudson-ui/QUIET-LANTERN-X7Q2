@@ -21,9 +21,18 @@
   html, body { margin:0; padding:0; background:#1E1428; overflow-x:hidden; }
   body {
     font-family: -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif;
-    color:#F4EFE6; min-height:100vh; overflow-x:hidden;
-    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+    color:#F4EFE6; overflow-x:hidden;
+    /* No min-height:100vh and no body padding-bottom here: in full
+       screen / Home Screen standalone the home-indicator safe-area
+       inset made the document a few pixels taller than the viewport,
+       which is exactly the slight scroll Dan saw full screen but not
+       in a Safari tab. The ticker carries the safe-area padding. */
   }
+  /* Fit lock (tablet widths, setup closed): pin the page to the
+     viewport so it cannot scroll at all. overflow:hidden alone is
+     ignored by iOS touch scrolling; a fixed body is not. */
+  html.fit-lock, body.fit-lock { overflow:hidden; height:100%; }
+  body.fit-lock { position:fixed; top:0; left:0; right:0; bottom:0; width:100%; }
   #shift { -webkit-transition: -webkit-transform 2s ease; transition: transform 2s ease; }
   body.dim #shift { opacity:.55; }
   .wrap { max-width:1340px; margin:0 auto; padding:10px 16px 58px 16px;
@@ -45,6 +54,10 @@
   /* In full screen the controls step back so the dashboard owns the screen */
   body.is-fullscreen #setupBtn { display:none; }
   body.is-fullscreen #fsBtn { opacity:.45; }
+  /* Launched from the Home Screen it is already full screen: both
+     buttons would only get in the way (the Full screen button has
+     nothing to do there), so neither shows. */
+  body.is-standalone #setupBtn, body.is-standalone #fsBtn { display:none; }
   :fullscreen, :-webkit-full-screen { background:#1E1428; }
 
   #stale { display:none; margin-top:12px; background:#E5A93C; color:#2A1C05; font-weight:800;
@@ -411,6 +424,14 @@ var PERIODS = [
   { name:"P5", start:"14:00", end:"15:00" }
 ];
 
+/* Full screen on the iPad usually means launched from the Home Screen
+   (standalone web app), not the Fullscreen API: navigator.standalone
+   is the iOS flag, display-mode covers the rest. Guarded for iOS 12. */
+var isStandalone = (window.navigator && window.navigator.standalone === true) ||
+  !!(window.matchMedia && (window.matchMedia("(display-mode: standalone)").matches ||
+                           window.matchMedia("(display-mode: fullscreen)").matches));
+var fitLocked = false;
+
 function $(id) { return document.getElementById(id); }
 function pad(n) { return (n < 10 ? "0" : "") + n; }
 function mins(hm) { var p = hm.split(":"); return parseInt(p[0],10)*60 + parseInt(p[1],10); }
@@ -481,7 +502,9 @@ function tick() {
   if (weekend) { mode = "Weekend"; bodyClass = "dim"; }
   else if (nowMin < 8*60+30) { mode = "Before school"; bodyClass = "mode-morning"; }
   else if (nowMin >= 17*60) { mode = "Evening"; bodyClass = "mode-evening" + (nowMin >= 19*60 ? " dim" : ""); }
-  if (isFullscreen) bodyClass += (bodyClass ? " " : "") + "is-fullscreen";
+  if (isFullscreen || isStandalone) bodyClass += (bodyClass ? " " : "") + "is-fullscreen";
+  if (isStandalone) bodyClass += " is-standalone";
+  if (fitLocked) bodyClass += (bodyClass ? " " : "") + "fit-lock";
   document.body.className = bodyClass;
   mode += " \u00B7 feed " + FEED_LABEL + (navigator.onLine ? "" : " \u00B7 offline");
   $("modeLabel").innerHTML = mode;
@@ -579,43 +602,77 @@ function tick() {
 }
 
 /* Fit to screen: on tablet widths the board must sit wholly above the
-   ticker, full screen or not, whatever the feed length or whether the
-   stale banner is showing. If it is a touch too tall, scale it down a
-   fraction rather than leaving a slight scroll. Only down to 78%:
-   beyond that (setup panel open, a very long feed) scrolling returns
-   so nothing becomes unreadably small. Phones keep their stacked
-   scroll. Plain transform maths for iOS 12 Safari. */
+   ticker with no page scroll, full screen (Home Screen standalone or
+   the Fullscreen API) or not, whatever the feed length or whether the
+   stale banner is showing. The board scales down as far as it needs
+   to: there is deliberately no scale floor that hands scrolling back,
+   because that floor is what left Dan scrolling in full screen. The
+   page is also pinned with the fit-lock class, since iOS ignores
+   overflow:hidden alone for touch scrolling. The only way back to
+   scrolling at tablet width is opening the setup panel, which is a
+   reading task, not the dashboard. Phones keep their stacked scroll.
+   Plain transform maths for iOS 12 Safari. */
 function fitScreen() {
   var wrap = document.querySelector(".wrap");
   var shift = $("shift");
   var ticker = $("ticker");
   if (!wrap || !shift || !ticker) return;
-  function clearFit(scrollable) {
+  var setupOpen = $("setup").style.display === "block";
+  function unlock() {
+    fitLocked = false;
     wrap.style.webkitTransform = "";
     wrap.style.transform = "";
     wrap.style.paddingBottom = "";
     shift.style.height = "";
     shift.style.overflow = "";
-    document.documentElement.style.overflow = scrollable ? "" : "hidden";
-    document.body.style.overflow = scrollable ? "" : "hidden";
+    document.documentElement.className = "";
+    document.documentElement.style.overflow = "";
+    document.body.style.overflow = "";
+    if (document.body.className.indexOf("fit-lock") !== -1) {
+      document.body.className = document.body.className.replace(/\s*fit-lock/g, "");
+    }
   }
-  if (window.innerWidth < 761) { clearFit(true); return; }
+  /* Lock in landscape at tablet width and up, and in full screen /
+     standalone whatever the orientation. A portrait Safari tab keeps
+     normal scrolling so the page still browses like a page. */
+  var landscape = window.innerWidth > window.innerHeight;
+  if (window.innerWidth < 761 || setupOpen ||
+      (!landscape && !isStandalone && !isFullscreen)) { unlock(); return; }
   /* The ticker height is subtracted below, so the wrap only needs a
      small breathing gap at its foot while fitting. */
-  wrap.style.paddingBottom = "10px";
-  var available = window.innerHeight - ticker.offsetHeight - 6;
+  wrap.style.paddingBottom = "8px";
+  /* iOS standalone can over-report innerHeight (status bar / home
+     indicator), which made the board a few pixels too tall for the
+     visible screen. Take the smallest honest height on offer. */
+  var viewportH = window.innerHeight;
+  var clientH = document.documentElement.clientHeight;
+  if (clientH > 0 && clientH < viewportH) viewportH = clientH;
+  if (window.visualViewport && window.visualViewport.height > 0 &&
+      window.visualViewport.height < viewportH) {
+    viewportH = window.visualViewport.height;
+  }
+  var available = viewportH - ticker.offsetHeight - 4;
   var natural = wrap.offsetHeight;
-  if (available <= 0 || natural <= 0) { clearFit(true); return; }
+  if (available <= 0 || natural <= 0) { unlock(); return; }
   var scale = available / natural;
-  if (scale >= 1) { clearFit(false); wrap.style.paddingBottom = "10px"; return; }
-  if (scale < 0.78) { clearFit(true); return; }
-  var t = "scale(" + scale + ")";
-  wrap.style.webkitTransform = t;
-  wrap.style.transform = t;
+  if (scale > 1) scale = 1;
+  if (scale < 1) {
+    var t = "scale(" + scale + ")";
+    wrap.style.webkitTransform = t;
+    wrap.style.transform = t;
+  } else {
+    wrap.style.webkitTransform = "";
+    wrap.style.transform = "";
+  }
   shift.style.height = Math.ceil(natural * scale) + "px";
   shift.style.overflow = "hidden";
+  fitLocked = true;
+  document.documentElement.className = "fit-lock";
   document.documentElement.style.overflow = "hidden";
   document.body.style.overflow = "hidden";
+  if (document.body.className.indexOf("fit-lock") === -1) {
+    document.body.className += (document.body.className ? " " : "") + "fit-lock";
+  }
   window.scrollTo(0, 0);
 }
 
@@ -631,13 +688,14 @@ var isFullscreen = false;
 function fsElement() {
   return document.fullscreenElement || document.webkitFullscreenElement || null;
 }
-function showSetup() { $("setup").style.display = "block"; }
+function showSetup() { $("setup").style.display = "block"; fitScreen(); }
 function syncFullscreen() {
   isFullscreen = !!fsElement();
   $("fsBtn").innerHTML = isFullscreen ? "Exit full screen" : "Full screen";
   tick();
   setTimeout(fitScreen, 120);
   setTimeout(fitScreen, 400);
+  setTimeout(fitScreen, 900);
 }
 $("fsBtn").onclick = function () {
   try {
@@ -680,8 +738,29 @@ window.addEventListener("resize", fitScreen, false);
 window.addEventListener("orientationchange", function () {
   setTimeout(fitScreen, 120);
   setTimeout(fitScreen, 400);
+  setTimeout(fitScreen, 900);
 }, false);
-setTimeout(fitScreen, 300);
+/* iOS standalone settles its viewport late after launch and after
+   returning to the app, so re-fit then too, not just on resize. */
+window.addEventListener("pageshow", function () {
+  fitScreen();
+  setTimeout(fitScreen, 300);
+}, false);
+if (window.visualViewport && window.visualViewport.addEventListener) {
+  window.visualViewport.addEventListener("resize", fitScreen, false);
+}
+/* While fit-locked, swallow touch scrolling outright: a desk display
+   that rubber-bands when brushed is still a scrolling page. Taps on
+   the buttons are unaffected. */
+function blockTouchScroll(e) { if (fitLocked) e.preventDefault(); }
+try {
+  document.addEventListener("touchmove", blockTouchScroll, { passive: false });
+} catch (err) {
+  document.addEventListener("touchmove", blockTouchScroll, false);
+}
+setTimeout(fitScreen, 100);
+setTimeout(fitScreen, 400);
+setTimeout(fitScreen, 1000);
 </script>
 </body>
 </html>
