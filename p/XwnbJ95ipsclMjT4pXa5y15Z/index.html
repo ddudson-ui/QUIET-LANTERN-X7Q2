@@ -59,6 +59,20 @@
      nothing to do there), so neither shows. */
   body.is-standalone #setupBtn, body.is-standalone #fsBtn { display:none; }
   :fullscreen, :-webkit-full-screen { background:#1E1428; }
+  /* Full-screen chrome clearance: Safari overlays its X close button
+     at the top left and iOS overlays the status bar across the top,
+     both landing on the clock, date and feed label. Pull the whole
+     board down clear of them. The auto-fit below measures the wrap
+     including this padding, so the board scales to still fit above
+     the ticker with no scroll. Plain value first for browsers
+     without env() support. */
+  body.is-fullscreen .wrap { padding-top:72px;
+    padding-top:calc(env(safe-area-inset-top, 0px) + 72px); }
+  /* Launched from the Home Screen there is a status bar but no X
+     close button, so it needs less room. This rule comes second
+     because standalone also carries the is-fullscreen class. */
+  body.is-standalone .wrap { padding-top:38px;
+    padding-top:calc(env(safe-area-inset-top, 0px) + 18px); }
 
   #stale { display:none; margin-top:12px; background:#E5A93C; color:#2A1C05; font-weight:800;
            font-size:19px; padding:10px 16px; border-radius:14px; }
@@ -652,6 +666,9 @@ function fitScreen() {
     viewportH = window.visualViewport.height;
   }
   var available = viewportH - ticker.offsetHeight - 4;
+  /* offsetHeight includes the full-screen top padding that clears
+     Safari's X button and the status bar, so that clearance is
+     inside the scaled height and cannot push the board into scroll. */
   var natural = wrap.offsetHeight;
   if (available <= 0 || natural <= 0) { unlock(); return; }
   var scale = available / natural;
