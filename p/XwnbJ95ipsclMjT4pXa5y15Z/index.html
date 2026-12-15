@@ -369,7 +369,7 @@
       <li>Settings &rarr; Display &amp; Brightness &rarr; Auto-Lock &rarr; <b>Never</b>, and leave it plugged in. Optional: Settings &rarr; Accessibility &rarr; <b>Guided Access</b> locks it to this one page.</li>
     </ol>
     <p style="margin:8px 0 0 0;">Until the standalone page is at its own address, the quick route in a browser is the <b>Full screen</b> button in the bar at the bottom: it steps over the banner and the Safari bars for as long as it stays open. While full screen it deliberately does not auto-reload, because a reload would kick it back out and bring the banner with it. The clock and countdowns keep ticking either way, and the amber stale warning still shows if the feed gets old.</p>
-    <p style="margin:8px 0 0 0;">This copy carries the feed from <b>Mon 14 Dec, 13:14</b>. A live no-login feed for the mini still needs wiring up, so treat this as the ready-to-go screen, not yet the self-feeding one.</p>
+    <p style="margin:8px 0 0 0;">This copy carries the feed from <b>Tue 15 Dec, 06:53</b>, from a cached calendar copy: devices were offline this morning. A live no-login feed for the mini still needs wiring up, so treat this as the ready-to-go screen, not yet the self-feeding one.</p>
   </div>
 
   <section id="hero" aria-label="Now and next">
@@ -382,8 +382,8 @@
   <div class="strip">
     <section id="dutyBox" aria-label="Duty post">
       <div class="kicker" id="dutyLabel">Duty</div>
-      <div id="dutyMain">No duties flagged today</div>
-      <div id="dutySub">Strategy Day offsite today. No SatNav duties.</div>
+      <div id="dutyMain">Before School Duty</div>
+      <div id="dutySub">08:30&ndash;08:45 &middot; Student Crossing</div>
     </section>
     <section id="periodBox" aria-label="Period clock">
       <div class="kicker">Period clock</div>
@@ -401,7 +401,7 @@
       <section class="panel" id="visitorsPanel" aria-label="Visitors today">
         <h2 class="teal">Visitors today</h2>
         <ul>
-          <li><span class="t">All day</span><span class="grow">Richard S <span class="where">&middot; SIP Visit 3, Dan offsite</span></span></li>
+          <li><span class="t">10:00</span><span class="grow">EP for Sienna F <span class="where">&middot; with Dan</span></span><span class="end">12:00</span></li>
         </ul>
       </section>
       <section class="panel" id="pomPanel" aria-label="Pomodoro timer">
@@ -431,30 +431,34 @@
       <section class="panel" aria-label="EHCP pipeline this week">
         <h2 class="teal">EHCP pipeline</h2>
         <div class="counts">
-          <div class="count hot"><b>2</b><span>Due today</span></div>
-          <div class="count"><b>3</b><span>Reviews</span></div>
+          <div class="count hot"><b>1</b><span>Overdue</span></div>
+          <div class="count"><b>2</b><span>Reviews</span></div>
           <div class="count"><b>5</b><span>Thu consults</span></div>
         </div>
         <ul class="pipe">
           <li class="hot">
-            <span class="pipe-when">Today</span>
-            <span class="grow"><b>2 to clear today.</b>
-            <span class="pipe-sub">Setting statement &middot; Huseyin H &middot; Consultation &middot; Noah H</span></span>
+            <span class="pipe-when">Overdue</span>
+            <span class="grow"><b>Setting statement &middot; Huseyin H.</b>
+            <span class="pipe-sub">Was due Mon 14 Dec.</span></span>
           </li>
-          <li>
-            <span class="pipe-when">Tue&ndash;Wed</span>
-            <span class="grow"><b>3 reviews.</b>
-            <span class="pipe-sub">Tue 12:30 at CTS &middot; Tue 14:00 emergency, <span class="flag">clashes with P5 On Call 1</span> &middot; Wed 09:00</span></span>
+          <li class="hot">
+            <span class="pipe-when">Tue 14:00</span>
+            <span class="grow"><b>Emergency review &middot; Kayson.</b>
+            <span class="pipe-sub">Front 1.07 &middot; <span class="flag">clashes with P5 On Call 1</span></span></span>
+          </li>
+          <li class="hot">
+            <span class="pipe-when">Wed 09:00</span>
+            <span class="grow"><b>EHCP review &middot; Rocco M.</b></span>
           </li>
           <li>
             <span class="pipe-when">Thu 17</span>
-            <span class="grow"><b>5 Sept 27 consultations.</b>
-            <span class="pipe-sub">Freddy J &middot; Derran M &middot; Felicity A &middot; Junior C &middot; Adriadne R. One batch.</span></span>
+            <span class="grow"><b>5 Sept 2027 consultations.</b>
+            <span class="pipe-sub">Freddy J &middot; Derran M &middot; Felicity A &middot; Junior C &middot; Adriadne R</span></span>
           </li>
           <li>
             <span class="pipe-when">Fri 18</span>
             <span class="grow"><b>RSA &middot; Thomas B.</b>
-            <span class="pipe-sub">Morning job: school closes 12:30.</span></span>
+            <span class="pipe-sub">School closes 12:30.</span></span>
           </li>
         </ul>
       </section>
@@ -463,8 +467,8 @@
     <div class="col col-c">
       <section class="panel" id="tonightPanel" aria-label="Tonight and tomorrow">
         <h2 class="rose">Tonight</h2>
-        <div class="empty">Nothing flagged for tonight.</div>
-        <div class="tomorrow"><b>Tomorrow first:</b> Tue 08:30 &middot; Before School Duty, Student Crossing</div>
+        <ul><li><span class="t">15:30</span><span class="grow">Max disco</span><span class="end">16:30</span></li></ul>
+        <div class="tomorrow"><b>Tomorrow first:</b> Wed 08:30 &middot; Before School Duty, Student Crossing</div>
       </section>
       <section class="panel" aria-label="Heads up">
         <h2 class="rose">Heads up</h2>
@@ -485,7 +489,7 @@
     </div>
     <div class="headright">
       <div id="modeLabel"></div>
-      <span id="version">v9</span>
+      <span id="version">v10</span>
       <button id="fsBtn" class="headbtn" type="button">Full screen</button><button id="setupBtn" class="headbtn" type="button">Mini setup</button>
     </div>
   </header>
@@ -494,45 +498,54 @@
 
 <script>
 /* Desk Dashboard Mini: deliberately plain JS for iOS 12 Safari.
-   Feed snapshot: Mon 14 Dec 2026, updated 13:14 Europe/London.
+   Feed snapshot: Tue 15 Dec 2026, updated 06:53 Europe/London.
+   Calendar from cached copy: devices offline this morning.
    Privacy: first names and initials only, EHCP review times and
    types but no surnames or case detail, no links. */
-var FEED_DATE = "2026-12-14";
-var FEED_UPDATED = new Date(2026, 11, 14, 13, 14, 0);
-var FEED_LABEL = "Mon 14 Dec, 13:14";
+var FEED_DATE = "2026-12-15";
+var FEED_UPDATED = new Date(2026, 11, 15, 6, 53, 0);
+var FEED_LABEL = "Tue 15 Dec, 06:53 \u00B7 cached calendar";
 
 var EVENTS = [
-  { title:"Richard S (SIP) Visit 3", start:null, end:null, allDay:true,  where:"", kind:"#C8A0D8" },
-  { title:"Book Tesco slot",         start:"07:00", end:"08:00", where:"", kind:"#D97BA6" },
-  { title:"Strategy Day",            start:"08:00", end:"16:00", where:"Offsite", kind:"#7E6B96" },
-  { title:"Parent Meeting \u00B7 Lukas P", start:"09:30", end:"10:30", where:"Online", kind:"#5CB8B5" },
-  { title:"NPQ SENCo Apply",         start:"10:00", end:"11:00", where:"Online", kind:"#5CB8B5" },
-  { title:"TFTF Meeting",            start:"12:00", end:"13:00", where:"KSA SF214", kind:"#5CB8B5" },
-  { title:"Busy",                    start:"14:15", end:"15:00", where:"", kind:"#7E6B96" },
-  { title:"Max Christingle",         start:"14:15", end:"15:15", where:"", kind:"#D97BA6" },
-  { title:"Safer Recruitment (SLT only)", start:"15:15", end:"16:15", where:"", kind:"#5CB8B5" },
-  { title:"SLT Meeting",             start:"15:30", end:"17:00", where:"TBC", kind:"#5CB8B5" }
+  { title:"Christmas Dinner & Christmas Jumper Day; Christmas Music Rehearsal", start:null, end:null, allDay:true, where:"", kind:"#C8A0D8" },
+  { title:"Before School Duty", start:"08:30", end:"08:45", where:"Student Crossing", kind:"#D97BA6" },
+  { title:"Maths Year 11 / Y11 HPQ", start:"09:00", end:"10:00", where:"", kind:"#5CB8B5" },
+  { title:"EP \u00B7 Sienna F", start:"10:00", end:"12:00", where:"also Line Management 10:00\u201311:00", kind:"#5CB8B5" },
+  { title:"Y7 Handover Meeting", start:"11:20", end:"12:20", where:"", kind:"#5CB8B5" },
+  { title:"SatNav Fixed 2 (P4)", start:"12:20", end:"13:20", where:"Back of Orange", kind:"#D97BA6" },
+  { title:"MJ Review Meeting", start:"12:30", end:"13:30", where:"CTS", kind:"#5CB8B5" },
+  { title:"Lunch Duty", start:"13:20", end:"14:00", where:"Outside Field", kind:"#D97BA6" },
+  { title:"Emergency EHCP Review \u00B7 Kayson", start:"14:00", end:"15:00", where:"Front 1.07 \u00B7 also SatNav On Call 1 (P5)", kind:"#D97BA6" },
+  { title:"After School Duty", start:"15:00", end:"15:15", where:"Outside School Gate \u00B7 also Detention 15:00\u201316:00, EBI Line Management 15:00\u201315:30", kind:"#D97BA6" },
+  { title:"Max disco", start:"15:30", end:"16:30", where:"Family", kind:"#D97BA6" }
 ];
 
-var DUTIES = []; /* none today: Strategy Day offsite */
+var DUTIES = [
+  { title:"Before School Duty", start:"08:30", end:"08:45", where:"Student Crossing" },
+  { title:"P4 SatNav Fixed 2", start:"12:20", end:"13:20", where:"Back of Orange" },
+  { title:"Lunch Duty", start:"13:20", end:"14:00", where:"Outside Field" },
+  { title:"P5 SatNav On Call 1", start:"14:00", end:"15:00", where:"" },
+  { title:"After School Duty", start:"15:00", end:"15:15", where:"Outside School Gate" }
+];
 
 var DUE = [
-  { title:"Setting Statement \u00B7 Huseyin H", due:"Today", hot:true },
-  { title:"Consultation \u00B7 Noah H", due:"Today", hot:true },
-  { title:"Sept 27 consult \u00B7 Freddy J", due:"Thu 17 Dec", hot:false },
-  { title:"Sept 27 consult \u00B7 Derran M", due:"Thu 17 Dec", hot:false },
-  { title:"Sept 27 consult \u00B7 Felicity A", due:"Thu 17 Dec", hot:false },
-  { title:"Sept 27 consult \u00B7 Junior C", due:"Thu 17 Dec", hot:false },
-  { title:"Sept 27 consult \u00B7 Adriadne R", due:"Thu 17 Dec", hot:false },
+  { title:"Setting Statement \u00B7 Huseyin H", due:"Overdue Mon 14 Dec", hot:true },
+  { title:"Gio M (RTW)", due:"Wed 16 Dec", hot:false },
+  { title:"Sept 2027 consult \u00B7 Freddy J", due:"Thu 17 Dec", hot:false },
+  { title:"Sept 2027 consult \u00B7 Derran M", due:"Thu 17 Dec", hot:false },
+  { title:"Sept 2027 consult \u00B7 Felicity A", due:"Thu 17 Dec", hot:false },
+  { title:"Sept 2027 consult \u00B7 Junior C", due:"Thu 17 Dec", hot:false },
+  { title:"Sept 2027 consult \u00B7 Adriadne R", due:"Thu 17 Dec", hot:false },
   { title:"RSA \u00B7 Thomas B", due:"Fri 18 Dec", hot:false }
 ];
 
 var HEADS = [
-  { text:"SatNav rota not on calendar: Tue P5 On Call 1 clashes with emergency review 14:00. Needs a decision.", hot:true },
-  { text:"Tue is Christmas dinner and jumper day. Max disco 15:30.", hot:false },
-  { text:"Five Sept 2027 consultations land Thu 17 Dec. Batch them.", hot:false },
-  { text:"School closes 12:30 Fri 18 Dec.", hot:false },
-  { text:"Hugo party RSVP due Sun 20 Dec.", hot:false }
+  { text:"P5 On Call 1 sits against Kayson emergency review 14:00: still double-booked as left last night.", hot:true },
+  { text:"Setting statement \u00B7 Huseyin H \u00B7 overdue from Monday.", hot:true },
+  { text:"Calendar from cached copy: devices offline this morning, iPhone last seen 00:41 today.", hot:false },
+  { text:"Hugo party RSVP for Max due Sun 20 Dec.", hot:false },
+  { text:"Friday school closes 12:30, panto Main Hall all day.", hot:false },
+  { text:"Weather: Kettering cloudy 13\u00B0C, breezy, dry for duties.", hot:false }
 ];
 
 var PERIODS = [
@@ -592,12 +605,9 @@ function renderStatic() {
   $("periods").innerHTML = html;
 
   var items = [
-    "Year 7 attendance 91.3% today",
-    "SEND attendance 81.0% today",
-    "Attendance read Mon 14 Dec 20:42",
-    "Visitor: Richard S \u00B7 all day \u00B7 SIP Visit 3",
-    "EHCP: 2 due today, 3 reviews Tue to Wed, 5 Sept 27 consultations Thu, RSA Fri",
-    "Tomorrow first: Tue 08:30 Before School Duty, Student Crossing"
+    "Mon attendance: Year 7 91.3%, SEND 81.0% (previous school day, read Mon 14 Dec)",
+    "Visitor: 10:00\u201312:00 EP for Sienna F, with Dan",
+    "Tomorrow first: Wed 08:30 Before School Duty, Student Crossing"
   ];
   for (i = 0; i < HEADS.length; i++) items.push(HEADS[i].text);
   var track = "";
@@ -685,7 +695,7 @@ function tick() {
     $("heroTime").innerHTML = isFeedDay ? "" : "feed from " + FEED_LABEL;
     $("heroTitle").innerHTML = isFeedDay ? "Done for today" : "Waiting for a fresh feed";
     $("heroWhere").style.display = "none";
-    $("heroThen").innerHTML = "Tomorrow first: Tue 08:30 \u00B7 Before School Duty, Student Crossing";
+    $("heroThen").innerHTML = "Tomorrow first: Wed 08:30 \u00B7 Before School Duty, Student Crossing";
   }
 
   /* Today list */
@@ -703,6 +713,37 @@ function tick() {
   }
   $("todayList").innerHTML = html;
 
+  /* Duty now / next */
+  var dutyNow = null, dutyNext = null;
+  if (isFeedDay) {
+    for (i = 0; i < DUTIES.length; i++) {
+      e = DUTIES[i];
+      if (mins(e.start) <= nowMin && nowMin < mins(e.end)) dutyNow = e;
+      if (mins(e.start) > nowMin && (!dutyNext || mins(e.start) < mins(dutyNext.start))) dutyNext = e;
+    }
+  }
+  var dutyBox = $("dutyBox");
+  if (dutyNow) {
+    dutyBox.className = "on";
+    $("dutyLabel").innerHTML = "Duty now";
+    $("dutyMain").innerHTML = esc(dutyNow.title) + (dutyNow.where ? " \u00B7 " + esc(dutyNow.where) : "");
+    $("dutySub").innerHTML = dutyNow.start + "\u2013" + dutyNow.end + " \u00B7 " +
+      dur(mins(dutyNow.end) - nowMin) + " left" +
+      (dutyNext ? " \u00B7 then " + dutyNext.start + " " + esc(dutyNext.title) : "");
+  } else if (dutyNext) {
+    var dutyIn = mins(dutyNext.start) - nowMin;
+    dutyBox.className = dutyIn <= 10 ? "urgent" : "";
+    $("dutyLabel").innerHTML = "Duty next";
+    $("dutyMain").innerHTML = esc(dutyNext.title) + (dutyNext.where ? " \u00B7 " + esc(dutyNext.where) : "");
+    $("dutySub").innerHTML = dutyNext.start + "\u2013" + dutyNext.end + " \u00B7 " +
+      (dutyIn <= 10 ? "starts in " + dur(dutyIn) + " \u00B7 get moving" : "in " + dur(dutyIn));
+  } else {
+    dutyBox.className = "";
+    $("dutyLabel").innerHTML = "Duty";
+    $("dutyMain").innerHTML = isFeedDay ? "No more duties today" : "No duty feed for today";
+    $("dutySub").innerHTML = "Tomorrow first: Wed 08:30 Before School Duty, Student Crossing";
+  }
+
   /* Period clock */
   var livePer = null;
   for (i = 0; i < PERIODS.length; i++) {
@@ -719,7 +760,7 @@ function tick() {
       (endIn > 0 ? " \u00B7 school ends in " + dur(endIn) : "");
   else if (nowMin < mins("09:00")) $("periodSub").innerHTML = "P1 starts in " + dur(mins("09:00") - nowMin) + ".";
   else if (nowMin < mins("11:20")) $("periodSub").innerHTML = "Break \u00B7 P3 in " + dur(mins("11:20") - nowMin) + ".";
-  else $("periodSub").innerHTML = "School day done \u00B7 SLT to 17:00.";
+  else $("periodSub").innerHTML = "School day done \u00B7 Max disco 15:30.";
 
   fitScreen();
 }
